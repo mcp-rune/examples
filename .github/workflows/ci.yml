@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [bookshelf, tasks]
+        template: [bookshelf, tasks, bookshelf-rest, bookshelf-graph, bookshelf-remote]
 
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [bookshelf, tasks]
+        template: [bookshelf, tasks, bookshelf-rest, bookshelf-graph, bookshelf-remote]
 
     steps:
       - name: Setup Node.js
