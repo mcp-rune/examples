@@ -1,9 +1,15 @@
 # CI for @mcp-rune/examples templates.
 #
 # Triggers on push to main. Every top-level template directory is checked
-# by running `npm install` (using GitHub Packages auth for the @mcp-rune scope)
-# followed by `tsc --noEmit`. A separate smoke job verifies tiged can
-# extract each template cleanly from the repo.
+# by running `npm install` (using GitHub Packages auth for the @mcp-rune scope
+# via the `GH_PACKAGES_READ_TOKEN` repo secret, which has cross-repo
+# read:packages permission — the default GITHUB_TOKEN does not) followed by
+# `tsc --noEmit`.
+#
+# The `tiged-smoke` job is disabled while the repo is private — tiged
+# can't clone a private repo unauthenticated and the OSS scaffold path is
+# not yet live. Re-enable once the repo flips public for the coordinated
+# release.
 
 name: CI
 
@@ -14,10 +20,6 @@ on:
 jobs:
   templates:
     runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
-      packages: read
 
     strategy:
       fail-fast: false
@@ -38,30 +40,8 @@ jobs:
         working-directory: ${{ matrix.template }}
         run: npm install
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_READ_TOKEN }}
 
       - name: Type check
         working-directory: ${{ matrix.template }}
         run: npx tsc --noEmit
-
-  tiged-smoke:
-    runs-on: ubuntu-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        template: [bookshelf, tasks, bookshelf-rest, bookshelf-graph, bookshelf-remote]
-
-    steps:
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Extract via tiged
-        run: npx --yes tiged ${{ github.repository }}/${{ matrix.template }}#${{ github.sha }} /tmp/extracted
-
-      - name: Verify extraction
-        run: |
-          test -f /tmp/extracted/package.json
-          test -f /tmp/extracted/README.md
