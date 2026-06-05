@@ -1,0 +1,9 @@
+{
+  "name": "tasks-mcp",
+  "version": "1.0.0",
+  "description": "Multi-model mcp-rune example: projects, tasks, tags",
+  "type": "module",
+  "dependencies": {
+    "@mcp-rune/mcp-rune": "^0.73.2"
+  }
+}

@@ -15,6 +15,7 @@ npx @mcp-rune/create new my-app --template bookshelf
 | Template                   | What it shows                                                                                              |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | [`bookshelf`](./bookshelf) | One model, nine auto-generated tools, prompt-driven forms, interactive MCP apps, optional GraphRAG mode. The full surface of mcp-rune backed by an in-memory adapter — runs with zero external setup. |
+| [`tasks`](./tasks)         | Three models (`project`, `task`, `tag`) with `belongsTo` + `hasMany` associations. Same nine tools — proves the polymorphic surface doesn't grow with your domain. In-memory adapter, 12 seeded tasks. |
 
 ## Using a template
 

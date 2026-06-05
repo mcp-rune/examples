@@ -1,7 +1,7 @@
 # CI for @mcp-rune/examples templates.
 #
-# Triggers on push to master. Every top-level template directory is checked
-# by running `npm ci` (using GitHub Packages auth for the @mcp-rune scope)
+# Triggers on push to main. Every top-level template directory is checked
+# by running `npm install` (using GitHub Packages auth for the @mcp-rune scope)
 # followed by `tsc --noEmit`. A separate smoke job verifies tiged can
 # extract each template cleanly from the repo.
 
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [bookshelf]
+        template: [bookshelf, tasks]
 
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [bookshelf]
+        template: [bookshelf, tasks]
 
     steps:
       - name: Setup Node.js
