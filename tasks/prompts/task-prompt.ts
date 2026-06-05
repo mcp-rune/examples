@@ -1,11 +1,16 @@
-import { BasePrompt, PromptContentGenerator, derivePromptSchema } from '@mcp-rune/mcp-rune/prompts'
-import type { PromptContent } from '@mcp-rune/mcp-rune/prompts'
+import type { FieldGroup, Section } from '@mcp-rune/mcp-rune/prompts'
+import {
+  BasePrompt,
+  derivePromptSchema,
+  PromptContentGenerator
+} from '@mcp-rune/mcp-rune/prompts'
+
 import { Task } from '../models/task.js'
 
 export class TaskPrompt extends BasePrompt {
   static override strategy = 'hybrid' as const
 
-  static override fieldGroups = {
+  static override fieldGroups: Record<string, FieldGroup> = {
     identity: {
       fields: ['title', 'description'],
       context: 'Task Identity',
@@ -26,7 +31,7 @@ export class TaskPrompt extends BasePrompt {
     }
   }
 
-  static override sections = {
+  static override sections: Record<string, Section> = {
     identity: {
       title: 'Task Identity',
       description: 'Title and detail',
@@ -67,7 +72,7 @@ export class TaskPrompt extends BasePrompt {
     this.fieldDefinitions = schema.fieldDefinitions
   }
 
-  override get promptContent(): PromptContent[] {
+  override get promptContent(): string {
     return PromptContentGenerator.for(TaskPrompt, 'task')
       .add('# Task Creation Guide\n\nCreate a task scoped to a project, optionally tagged.')
       .standard()
