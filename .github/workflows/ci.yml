@@ -1,0 +1,67 @@
+# CI for @mcp-rune/examples templates.
+#
+# Triggers on push to master. Every top-level template directory is checked
+# by running `npm ci` (using GitHub Packages auth for the @mcp-rune scope)
+# followed by `tsc --noEmit`. A separate smoke job verifies tiged can
+# extract each template cleanly from the repo.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  templates:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [bookshelf]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@mcp-rune'
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.template }}
+        run: npm install
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Type check
+        working-directory: ${{ matrix.template }}
+        run: npx tsc --noEmit
+
+  tiged-smoke:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [bookshelf]
+
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Extract via tiged
+        run: npx --yes tiged ${{ github.repository }}/${{ matrix.template }}#${{ github.sha }} /tmp/extracted
+
+      - name: Verify extraction
+        run: |
+          test -f /tmp/extracted/package.json
+          test -f /tmp/extracted/README.md
