@@ -1,11 +1,10 @@
-import { BaseConvention } from '@mcp-rune/mcp-rune/api-extensions'
 import type {
-  AssociationConfig,
   BelongsToAssociation,
-  HasManyAssociation,
   FieldDefinition,
+  HasManyAssociation,
   NormalizedListResponse
-} from '@mcp-rune/mcp-rune/api-extensions'
+} from '@mcp-rune/mcp-rune/api-conventions'
+import { BaseConvention } from '@mcp-rune/mcp-rune/api-conventions'
 
 /**
  * Flat REST convention — resources are returned as plain objects, lists as
@@ -65,9 +64,9 @@ export class FlatRestConvention extends BaseConvention {
       records: records as Record<string, unknown>[],
       pagination: {
         page,
-        perPage,
+        per_page: perPage,
         total,
-        totalPages: Math.max(1, Math.ceil(total / perPage))
+        total_pages: Math.max(1, Math.ceil(total / perPage))
       }
     }
   }

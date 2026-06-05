@@ -1,11 +1,16 @@
-import { BasePrompt, PromptContentGenerator, derivePromptSchema } from '@mcp-rune/mcp-rune/prompts'
-import type { PromptContent } from '@mcp-rune/mcp-rune/prompts'
+import type { FieldGroup, Section } from '@mcp-rune/mcp-rune/prompts'
+import {
+  BasePrompt,
+  derivePromptSchema,
+  PromptContentGenerator
+} from '@mcp-rune/mcp-rune/prompts'
+
 import { Book } from '../models/book.js'
 
 export class BookPrompt extends BasePrompt {
   static override strategy = 'hybrid' as const
 
-  static override fieldGroups = {
+  static override fieldGroups: Record<string, FieldGroup> = {
     identity: {
       fields: ['title', 'author'],
       context: 'Book Identity',
@@ -20,7 +25,7 @@ export class BookPrompt extends BasePrompt {
     }
   }
 
-  static override sections = {
+  static override sections: Record<string, Section> = {
     identity: {
       title: 'Book Identity',
       description: 'Title and author',
@@ -41,7 +46,7 @@ export class BookPrompt extends BasePrompt {
     this.fieldDefinitions = schema.fieldDefinitions
   }
 
-  override get promptContent(): PromptContent[] {
+  override get promptContent(): string {
     return PromptContentGenerator.for(BookPrompt, 'book')
       .add('# Book Creation Guide\n\nCreate a new book.')
       .standard()
