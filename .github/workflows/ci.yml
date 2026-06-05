@@ -17,6 +17,12 @@ on:
   push:
     branches: [main]
 
+# Opt the Actions runtime into Node 24 so checkout/setup-node stop printing
+# the Node 20 deprecation warning every run. (Node 24 becomes the runtime
+# default 2026-09-16; this is just an explicit opt-in until then.)
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
 jobs:
   templates:
     runs-on: ubuntu-latest
