@@ -1,5 +1,9 @@
 # mcp-rune examples
 
+[![CI](https://github.com/mcp-rune/examples/actions/workflows/ci.yml/badge.svg)](https://github.com/mcp-rune/examples/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![MCP SDK](https://img.shields.io/badge/MCP_SDK-1.x-blue)](https://github.com/modelcontextprotocol/typescript-sdk)
+
 Runnable templates for [mcp-rune](https://github.com/mcp-rune/mcp-rune), the
 model-driven framework for building Model Context Protocol servers.
 
