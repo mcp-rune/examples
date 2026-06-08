@@ -8,7 +8,7 @@
     "start:local": "tsx servers/local.ts"
   },
   "dependencies": {
-    "@mcp-rune/mcp-rune": "^0.94.0"
+    "@mcp-rune/mcp-rune": "^0.97.0"
   },
   "devDependencies": {
     "tsx": "^4.22.0",
