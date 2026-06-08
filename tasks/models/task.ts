@@ -1,9 +1,10 @@
 import { BaseModel } from '@mcp-rune/mcp-rune/models'
 import type { AttributeDefinition, AssociationConfig } from '@mcp-rune/mcp-rune/models'
+import { jsonApiConvention } from '@mcp-rune/mcp-rune/api-conventions'
 
 export class Task extends BaseModel {
   static override description = 'A single unit of work, scoped to a project, optionally tagged'
-  static override api = { endpoint: 'tasks' }
+  static override api = { endpoint: 'tasks', convention: jsonApiConvention }
 
   static override associations: AssociationConfig = {
     belongsTo: {

@@ -1,9 +1,10 @@
 import { BaseModel } from '@mcp-rune/mcp-rune/models'
 import type { AttributeDefinition, AssociationConfig } from '@mcp-rune/mcp-rune/models'
+import { jsonApiConvention } from '@mcp-rune/mcp-rune/api-conventions'
 
 export class Book extends BaseModel {
   static override description = 'A book in the library'
-  static override api = { endpoint: 'books' }
+  static override api = { endpoint: 'books', convention: jsonApiConvention }
 
   static override associations: AssociationConfig = {
     belongsTo: {

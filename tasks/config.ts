@@ -44,6 +44,8 @@ const stubApiClient = new Proxy({} as ApiClient, {
   }
 })
 
+// See bookshelf/config.ts for the canonical tutorial-style walkthrough of
+// advanced options, and bookshelf-advanced/ for those options actually wired up.
 const toolRegistry = new ToolRegistry({
   toolClasses: DATA_TOOL_CLASSES,
   models: MODEL_CLASSES,

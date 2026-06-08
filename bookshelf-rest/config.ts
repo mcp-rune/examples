@@ -21,6 +21,9 @@ promptRegistry.register('book', BookPrompt, {
 // Real HTTP-backed DataLayer: ToolRegistry's default factory wraps
 // `ModelService` around the ApiClient we provide. No `dataLayer` override
 // — the framework's default path is what we're demonstrating.
+//
+// See bookshelf/config.ts for the canonical tutorial-style walkthrough of
+// advanced options, and bookshelf-advanced/ for those options actually wired up.
 const toolRegistry = new ToolRegistry({
   toolClasses: DATA_TOOL_CLASSES,
   models: MODEL_CLASSES,
