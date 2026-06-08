@@ -1,9 +1,10 @@
-import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/core'
+import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer } from '@mcp-rune/mcp-rune/server'
 import { DATA_TOOL_CLASSES, ToolRegistry } from '@mcp-rune/mcp-rune/tools'
-import type { ApiClient, StubFixtures } from '@mcp-rune/mcp-rune/core'
+import type { ApiClient } from '@mcp-rune/mcp-rune/core'
+import type { StubFixtures } from '@mcp-rune/mcp-rune/data-layer'
 
 import { Book } from './models/book.js'
 import { BookPrompt } from './prompts/book-prompt.js'

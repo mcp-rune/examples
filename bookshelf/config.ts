@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
-import { createInMemoryDataLayer, loadFixturesFromJson } from '@mcp-rune/mcp-rune/core'
+import { createInMemoryDataLayer, loadFixturesFromJson } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import {
   DomainKnowledge,
@@ -9,10 +9,15 @@ import {
   RuleSet,
   WorkflowRegistry
 } from '@mcp-rune/mcp-rune/domain'
-import { BasePromptRegistry, STRATEGY_TOOL_CLASSES } from '@mcp-rune/mcp-rune/prompts'
+import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer } from '@mcp-rune/mcp-rune/server'
-import { DATA_TOOL_CLASSES, ToolRegistry } from '@mcp-rune/mcp-rune/tools'
-import type { ApiClient, StubFixtures } from '@mcp-rune/mcp-rune/core'
+import {
+  DATA_TOOL_CLASSES,
+  FORM_STRATEGY_TOOL_CLASSES,
+  ToolRegistry
+} from '@mcp-rune/mcp-rune/tools'
+import type { ApiClient } from '@mcp-rune/mcp-rune/core'
+import type { StubFixtures } from '@mcp-rune/mcp-rune/data-layer'
 
 import { BOOKSHELF_CONCEPTS } from './domain/concepts.js'
 import { BOOKSHELF_RULES } from './domain/rules.js'
@@ -115,7 +120,7 @@ const domainRegistry = new DomainRegistry({
 })
 
 const toolRegistry = new ToolRegistry({
-  toolClasses: { ...DATA_TOOL_CLASSES, ...STRATEGY_TOOL_CLASSES },
+  toolClasses: { ...DATA_TOOL_CLASSES, ...FORM_STRATEGY_TOOL_CLASSES },
   models: MODEL_CLASSES,
   serverContext: { name: 'Bookshelf' },
   namespace: 'bookshelf',

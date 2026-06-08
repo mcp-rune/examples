@@ -1,5 +1,5 @@
-import { BaseModel } from '@mcp-rune/mcp-rune/core'
-import type { AttributeDefinition, AssociationConfig } from '@mcp-rune/mcp-rune/core'
+import { BaseModel } from '@mcp-rune/mcp-rune/models'
+import type { AttributeDefinition, AssociationConfig } from '@mcp-rune/mcp-rune/models'
 
 export class Book extends BaseModel {
   static override description = 'A book in the library'

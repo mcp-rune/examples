@@ -1,6 +1,6 @@
 import { Pool } from 'pg'
 
-import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/core'
+import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import {
   DomainKnowledge,
@@ -8,10 +8,14 @@ import {
   RuleSet,
   WorkflowRegistry
 } from '@mcp-rune/mcp-rune/domain'
-import { BasePromptRegistry, STRATEGY_TOOL_CLASSES } from '@mcp-rune/mcp-rune/prompts'
+import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer } from '@mcp-rune/mcp-rune/server'
-import { vectorStorage } from '@mcp-rune/mcp-rune/services'
-import { DATA_TOOL_CLASSES, ToolRegistry } from '@mcp-rune/mcp-rune/tools'
+import { vectorStorage } from '@mcp-rune/mcp-rune/runtime'
+import {
+  DATA_TOOL_CLASSES,
+  FORM_STRATEGY_TOOL_CLASSES,
+  ToolRegistry
+} from '@mcp-rune/mcp-rune/tools'
 import type { ApiClient } from '@mcp-rune/mcp-rune/core'
 
 import { BOOKSHELF_CONCEPTS } from './domain/concepts.js'
@@ -63,7 +67,7 @@ const domainRegistry = new DomainRegistry({
 })
 
 const toolRegistry = new ToolRegistry({
-  toolClasses: { ...DATA_TOOL_CLASSES, ...STRATEGY_TOOL_CLASSES },
+  toolClasses: { ...DATA_TOOL_CLASSES, ...FORM_STRATEGY_TOOL_CLASSES },
   models: MODEL_CLASSES,
   serverContext: { name: 'Bookshelf Graph' },
   namespace: 'bookshelf',

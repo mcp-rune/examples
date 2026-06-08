@@ -1,5 +1,5 @@
-import { BaseModel } from '@mcp-rune/mcp-rune/core'
-import type { AttributeDefinition } from '@mcp-rune/mcp-rune/core'
+import { BaseModel } from '@mcp-rune/mcp-rune/models'
+import type { AttributeDefinition } from '@mcp-rune/mcp-rune/models'
 
 export class Project extends BaseModel {
   static override description = 'A project that groups related tasks'

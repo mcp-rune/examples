@@ -5,7 +5,7 @@
  */
 
 import { Pool } from 'pg'
-import { vectorStorage } from '@mcp-rune/mcp-rune/services'
+import { vectorStorage } from '@mcp-rune/mcp-rune/runtime'
 import { generateGraphFixtures } from '../fixtures/generate-books.js'
 
 const DATABASE_URL =
