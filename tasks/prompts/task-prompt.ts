@@ -2,13 +2,13 @@ import type { FieldGroup, Section } from '@mcp-rune/mcp-rune/prompts'
 import {
   BasePrompt,
   derivePromptSchema,
-  PromptContentGenerator
+  PromptContentBuilder
 } from '@mcp-rune/mcp-rune/prompts'
 
 import { Task } from '../models/task.js'
 
 export class TaskPrompt extends BasePrompt {
-  static override strategy = 'hybrid' as const
+  static override formStrategy = 'hybrid' as const
 
   static override fieldGroups: Record<string, FieldGroup> = {
     identity: {
@@ -73,7 +73,7 @@ export class TaskPrompt extends BasePrompt {
   }
 
   override get promptContent(): string {
-    return PromptContentGenerator.for(TaskPrompt, 'task')
+    return PromptContentBuilder.for(TaskPrompt, 'task')
       .add('# Task Creation Guide\n\nCreate a task scoped to a project, optionally tagged.')
       .standard()
       .toolUsage()

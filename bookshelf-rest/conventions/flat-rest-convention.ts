@@ -1,10 +1,12 @@
 import type {
-  BelongsToAssociation,
   FieldDefinition,
-  HasManyAssociation,
   NormalizedListResponse
 } from '@mcp-rune/mcp-rune/api-conventions'
 import { BaseConvention } from '@mcp-rune/mcp-rune/api-conventions'
+import type {
+  BelongsToAssociation,
+  HasManyAssociation
+} from '@mcp-rune/mcp-rune/models'
 
 /**
  * Flat REST convention — resources are returned as plain objects, lists as

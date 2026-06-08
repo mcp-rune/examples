@@ -1,5 +1,5 @@
-import { BaseModel } from '@mcp-rune/mcp-rune/core'
-import type { AttributeDefinition } from '@mcp-rune/mcp-rune/core'
+import { BaseModel } from '@mcp-rune/mcp-rune/models'
+import type { AttributeDefinition } from '@mcp-rune/mcp-rune/models'
 
 export class Author extends BaseModel {
   static override description = 'An author of books'

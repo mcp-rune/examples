@@ -1,0 +1,13 @@
+{
+  "name": "bookshelf-advanced-mcp",
+  "version": "1.0.0",
+  "description": "mcp-rune example showing advanced configuration knobs wired up end-to-end",
+  "type": "module",
+  "dependencies": {
+    "@mcp-rune/mcp-rune": "^0.94.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.22.4",
+    "typescript": "^5.9.3"
+  }
+}

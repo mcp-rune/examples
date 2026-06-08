@@ -22,7 +22,7 @@
  * `books.5000.json` is exactly `generateBookFixtures(5000)`).
  */
 
-import type { StubFixtures } from '@mcp-rune/mcp-rune/core'
+import type { StubFixtures } from '@mcp-rune/mcp-rune/data-layer'
 
 const AUTHORS = [
   'Robert C. Martin',

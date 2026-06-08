@@ -1,4 +1,4 @@
-import type { StubFixtures } from '@mcp-rune/mcp-rune/core'
+import type { StubFixtures } from '@mcp-rune/mcp-rune/data-layer'
 
 export const SEED_FIXTURES: StubFixtures = {
   project: {

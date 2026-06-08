@@ -1,5 +1,5 @@
-import { BaseModel } from '@mcp-rune/mcp-rune/core'
-import type { AttributeDefinition } from '@mcp-rune/mcp-rune/core'
+import { BaseModel } from '@mcp-rune/mcp-rune/models'
+import type { AttributeDefinition } from '@mcp-rune/mcp-rune/models'
 
 export class Genre extends BaseModel {
   static override description = 'A book genre (e.g. software, architecture, testing)'
