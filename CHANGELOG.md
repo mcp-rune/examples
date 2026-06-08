@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Dependencies
+
+- Bump `@mcp-rune/mcp-rune` from `^0.94.0` to `^0.97.0` across every example
+  (`bookshelf`, `bookshelf-advanced`, `bookshelf-graph`, `bookshelf-remote`,
+  `bookshelf-rest`, `tasks`). The 0.95 → 0.97 breaking changes (FilterSchema
+  rename, ValidationResult split, model-definitions home move, base-tool
+  re-export removals) do not touch our example code: every project still
+  typechecks (`npx tsc --noEmit`) and boots over its respective transport.
+
 ### Added
 
 - `bookshelf-advanced/` — new example template that wires up the advanced
