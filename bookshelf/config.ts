@@ -26,12 +26,7 @@ import { dirname, resolve } from 'node:path'
 
 import { createInMemoryDataLayer, loadFixturesFromJson } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
-import {
-  DomainKnowledge,
-  DomainRegistry,
-  RuleSet,
-  WorkflowRegistry
-} from '@mcp-rune/mcp-rune/domain'
+import { DomainRegistry, InMemoryDomainAdapter } from '@mcp-rune/mcp-rune/domain'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer } from '@mcp-rune/mcp-rune/server'
 import {
@@ -42,8 +37,7 @@ import {
 import type { ApiClient } from '@mcp-rune/mcp-rune/core'
 import type { DataLayerFactory, StubFixtures } from '@mcp-rune/mcp-rune/data-layer'
 
-import { BOOKSHELF_CONCEPTS } from './domain/concepts.js'
-import { BOOKSHELF_RULES } from './domain/rules.js'
+import { bookshelfModule } from './domain/index.js'
 import { generateBookFixtures, generateGraphFixtures } from './fixtures/generate-books.js'
 import { Author } from './models/author.js'
 import { Book } from './models/book.js'
@@ -99,10 +93,12 @@ promptRegistry.register('book', BookPrompt, {
 // summary strategies (concept-touch, rule-violation). The bookshelf ships
 // `reading-pipeline` and `catalogue` concepts plus two rules.
 const domainRegistry = new DomainRegistry({
-  knowledge: new DomainKnowledge({ concepts: BOOKSHELF_CONCEPTS }),
-  rules: new RuleSet(BOOKSHELF_RULES),
-  workflows: new WorkflowRegistry()
+  adapter: new InMemoryDomainAdapter(bookshelfModule)
 })
+
+// Advanced domain adapter options:
+//   Swap InMemoryDomainAdapter for a remote adapter once a seeding mechanism exists.
+//   Multiple modules can be combined: new InMemoryDomainAdapter([moduleA, moduleB])
 
 function buildToolRegistry(deps: {
   dataLayer: DataLayerFactory

@@ -4,7 +4,7 @@
   "description": "Multi-model mcp-rune example: projects, tasks, tags",
   "type": "module",
   "dependencies": {
-    "@mcp-rune/mcp-rune": "^0.97.0"
+    "@mcp-rune/mcp-rune": "^0.102.2"
   },
   "devDependencies": {
     "tsx": "^4.22.0",
