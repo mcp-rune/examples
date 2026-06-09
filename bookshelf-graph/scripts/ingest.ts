@@ -6,6 +6,7 @@
 
 import { Pool } from 'pg'
 import { vectorStorage } from '@mcp-rune/mcp-rune/runtime'
+import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/vendor/pgvector'
 import { generateGraphFixtures } from '../fixtures/generate-books.js'
 
 const DATABASE_URL =
@@ -14,7 +15,7 @@ const GRAPH_SIZE = Number(process.env.BOOKSHELF_GRAPH_SIZE ?? 500)
 
 async function main(): Promise<void> {
   const pool = new Pool({ connectionString: DATABASE_URL })
-  vectorStorage.initVectorStorage({ pool })
+  vectorStorage.initVectorStorage({ adapter: createPgvectorAdapter({ pool }) })
 
   const fixtures = generateGraphFixtures(GRAPH_SIZE)
   const books = Object.values(fixtures.book ?? {}) as Record<string, unknown>[]

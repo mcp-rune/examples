@@ -2,15 +2,11 @@ import { Pool } from 'pg'
 
 import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
-import {
-  DomainKnowledge,
-  DomainRegistry,
-  RuleSet,
-  WorkflowRegistry
-} from '@mcp-rune/mcp-rune/domain'
+import { DomainRegistry, InMemoryDomainAdapter } from '@mcp-rune/mcp-rune/domain'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer } from '@mcp-rune/mcp-rune/server'
 import { vectorStorage } from '@mcp-rune/mcp-rune/runtime'
+import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/vendor/pgvector'
 import {
   DATA_TOOL_CLASSES,
   FORM_STRATEGY_TOOL_CLASSES,
@@ -18,8 +14,7 @@ import {
 } from '@mcp-rune/mcp-rune/tools'
 import type { ApiClient } from '@mcp-rune/mcp-rune/core'
 
-import { BOOKSHELF_CONCEPTS } from './domain/concepts.js'
-import { BOOKSHELF_RULES } from './domain/rules.js'
+import { bookshelfModule } from './domain/index.js'
 import { generateGraphFixtures } from './fixtures/generate-books.js'
 import { Author } from './models/author.js'
 import { Book } from './models/book.js'
@@ -41,7 +36,7 @@ promptRegistry.register('book', BookPrompt, {
 // pgvector wiring — backs `analysis_memories` (vectors) and `ingested_records`
 // (raw rows). Migrations are applied by `npm run migrate` (see scripts/migrate.ts).
 const pool = new Pool({ connectionString: DATABASE_URL })
-vectorStorage.initVectorStorage({ pool })
+vectorStorage.initVectorStorage({ adapter: createPgvectorAdapter({ pool }) })
 
 const fixtures = generateGraphFixtures(GRAPH_SIZE)
 const counters: Record<string, number> = {
@@ -61,9 +56,7 @@ const stubApiClient = new Proxy({} as ApiClient, {
 })
 
 const domainRegistry = new DomainRegistry({
-  knowledge: new DomainKnowledge({ concepts: BOOKSHELF_CONCEPTS }),
-  rules: new RuleSet(BOOKSHELF_RULES),
-  workflows: new WorkflowRegistry()
+  adapter: new InMemoryDomainAdapter(bookshelfModule)
 })
 
 // See bookshelf/config.ts for the canonical tutorial-style walkthrough of

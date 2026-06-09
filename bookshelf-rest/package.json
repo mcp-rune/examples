@@ -9,7 +9,7 @@
     "dev:mcp": "tsx server.ts"
   },
   "dependencies": {
-    "@mcp-rune/mcp-rune": "^0.97.0",
+    "@mcp-rune/mcp-rune": "^0.102.2",
     "express": "^5.2.1"
   },
   "devDependencies": {

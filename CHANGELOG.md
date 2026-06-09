@@ -7,17 +7,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-06-09
+
 ### Dependencies
 
-- Bump `@mcp-rune/mcp-rune` from `^0.94.0` to `^0.97.0` across every example
+- Bump `@mcp-rune/mcp-rune` from `^0.97.0` to `^0.102.2` across every example
   (`bookshelf`, `bookshelf-advanced`, `bookshelf-graph`, `bookshelf-remote`,
-  `bookshelf-rest`, `tasks`). The 0.95 → 0.97 breaking changes (FilterSchema
-  rename, ValidationResult split, model-definitions home move, base-tool
-  re-export removals) do not touch our example code: every project still
-  typechecks (`npx tsc --noEmit`) and boots over its respective transport.
+  `bookshelf-rest`, `tasks`). 0.98 → 0.102 introduces a `DomainModule`-based
+  configuration shape and moves the pgvector backend behind an explicit
+  adapter (see Changed).
+- Bump `@mcp-rune/mcp-rune` from `^0.94.0` to `^0.97.0` across every example.
+  The 0.95 → 0.97 breaking changes (FilterSchema rename, ValidationResult
+  split, model-definitions home move, base-tool re-export removals) do not
+  touch our example code: every project still typechecks
+  (`npx tsc --noEmit`) and boots over its respective transport.
 
 ### Added
 
+- `domain/index.ts` barrel in `bookshelf/`, `bookshelf-advanced/`, and
+  `bookshelf-graph/` exporting a `DomainModule` (`{ concepts, rules }`) for
+  the new `InMemoryDomainAdapter` shape.
 - `bookshelf-advanced/` — new example template that wires up the advanced
   `@mcp-rune/mcp-rune` configuration knobs end-to-end: custom
   `FormSummaryRenderer`, `ToolInterceptor` (per-tool timing), `defaultConvention`
@@ -30,6 +39,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `DomainRegistry` construction now takes a single `adapter` option
+  (`new DomainRegistry({ adapter: new InMemoryDomainAdapter(bookshelfModule) })`)
+  instead of separate `knowledge`/`rules`/`workflows` instances. Touches
+  `bookshelf/config.ts`, `bookshelf-advanced/config.ts`, and
+  `bookshelf-graph/config.ts`.
+- `vectorStorage.initVectorStorage` now requires an explicit adapter:
+  `initVectorStorage({ adapter: createPgvectorAdapter({ pool }) })` in
+  `bookshelf-graph/config.ts` and `bookshelf-graph/scripts/ingest.ts`. The
+  `{ pool }` shorthand no longer exists upstream.
 - `bookshelf/config.ts` restructured into a seven-chapter tutorial walkthrough
   (Models → Prompts → Tools → Apps → Data Layer → Model Layer → Server wiring)
   that mirrors the framework's own folder layout. Each chapter declares its
@@ -54,4 +72,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Affects `bookshelf/models/book.ts`, `bookshelf-graph/models/book.ts`,
   `bookshelf-advanced/models/book.ts`, and `tasks/models/task.ts`.
 
-[Unreleased]: https://github.com/mcp-rune/examples/compare/05b267c...HEAD
+[Unreleased]: https://github.com/mcp-rune/examples/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mcp-rune/examples/compare/05b267c...v0.1.0

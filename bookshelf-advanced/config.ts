@@ -15,12 +15,7 @@
 
 import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
-import {
-  DomainKnowledge,
-  DomainRegistry,
-  RuleSet,
-  WorkflowRegistry
-} from '@mcp-rune/mcp-rune/domain'
+import { DomainRegistry, InMemoryDomainAdapter } from '@mcp-rune/mcp-rune/domain'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer } from '@mcp-rune/mcp-rune/server'
 import {
@@ -31,8 +26,7 @@ import {
 import type { ApiClient } from '@mcp-rune/mcp-rune/core'
 import type { DataLayerFactory, StubFixtures } from '@mcp-rune/mcp-rune/data-layer'
 
-import { BOOKSHELF_CONCEPTS } from './domain/concepts.js'
-import { BOOKSHELF_RULES } from './domain/rules.js'
+import { bookshelfModule } from './domain/index.js'
 import { Author } from './models/author.js'
 import { Book } from './models/book.js'
 import { Genre } from './models/genre.js'
@@ -70,9 +64,7 @@ promptRegistry.register('book', BookPrompt, {
 //                        named so the seam is visible in logs)
 
 const domainRegistry = new DomainRegistry({
-  knowledge: new DomainKnowledge({ concepts: BOOKSHELF_CONCEPTS }),
-  rules: new RuleSet(BOOKSHELF_RULES),
-  workflows: new WorkflowRegistry()
+  adapter: new InMemoryDomainAdapter(bookshelfModule)
 })
 
 function buildToolRegistry(deps: {
