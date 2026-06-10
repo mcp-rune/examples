@@ -43,21 +43,6 @@ cd my-app
 npm install
 ```
 
-## Installing the `@mcp-rune/mcp-rune` dependency
-
-Templates depend on `@mcp-rune/mcp-rune`, which is currently published to
-GitHub Packages. Each template ships an `.npmrc` pointing the `@mcp-rune`
-scope at `https://npm.pkg.github.com`, so `npm install` resolves the
-package automatically — provided your `~/.npmrc` has a GitHub personal
-access token with `read:packages` scope:
-
-```
-//npm.pkg.github.com/:_authToken=ghp_yourTokenHere
-```
-
-See [GitHub's guide on authenticating to Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages)
-for details.
-
 ## Developing against unreleased `mcp-rune`
 
 When iterating on the framework and an example together, use `npm link`

@@ -1,10 +1,7 @@
 # CI for @mcp-rune/examples templates.
 #
 # Triggers on push to main. Every top-level template directory is checked
-# by running `npm install` (using GitHub Packages auth for the @mcp-rune scope
-# via the `GH_PACKAGES_READ_TOKEN` repo secret, which has cross-repo
-# read:packages permission — the default GITHUB_TOKEN does not) followed by
-# `tsc --noEmit`.
+# by running `npm install` followed by `tsc --noEmit`.
 #
 # The `tiged-smoke` job is disabled while the repo is private — tiged
 # can't clone a private repo unauthenticated and the OSS scaffold path is
@@ -39,20 +36,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: https://npm.pkg.github.com
-          scope: '@mcp-rune'
 
       - name: Install dependencies
         working-directory: ${{ matrix.template }}
-        # The repo-root `.npmrc` references `${GH_PACKAGES_READ_TOKEN}` (npm's
-        # env-var interpolation). Export the secret under that exact name so
-        # the interpolation resolves at install time. Also export it as
-        # NODE_AUTH_TOKEN for the setup-node-generated user-config .npmrc,
-        # belt-and-braces in case scope precedence shifts.
         run: npm install
-        env:
-          GH_PACKAGES_READ_TOKEN: ${{ secrets.GH_PACKAGES_READ_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_READ_TOKEN }}
 
       - name: Type check
         working-directory: ${{ matrix.template }}
