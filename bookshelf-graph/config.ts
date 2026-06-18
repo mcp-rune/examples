@@ -7,6 +7,7 @@ import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer } from '@mcp-rune/mcp-rune/server'
 import { vectorStorage } from '@mcp-rune/mcp-rune/runtime'
 import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/vendor/pgvector'
+import { assertMigrationsCurrent } from '@mcp-rune/mcp-rune/db/migrations'
 import {
   DATA_TOOL_CLASSES,
   FORM_STRATEGY_TOOL_CLASSES,
@@ -35,7 +36,11 @@ promptRegistry.register('book', BookPrompt, {
 
 // pgvector wiring — backs `analysis_memories` (vectors) and `ingested_records`
 // (raw rows). Migrations are applied by `npm run migrate` (see scripts/migrate.ts).
+// Fail fast if the database is behind, instead of letting a missing column
+// surface as a cryptic SQL error mid-request. This example always provisions
+// vector storage, so it requires the `core` and `analysis` migrations.
 const pool = new Pool({ connectionString: DATABASE_URL })
+await assertMigrationsCurrent(pool, { features: ['core', 'analysis'] })
 vectorStorage.initVectorStorage({ adapter: createPgvectorAdapter({ pool }) })
 
 const fixtures = generateGraphFixtures(GRAPH_SIZE)
