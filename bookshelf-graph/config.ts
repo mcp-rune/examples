@@ -5,7 +5,7 @@ import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import { DomainRegistry, InMemoryDomainAdapter } from '@mcp-rune/mcp-rune/domain'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer } from '@mcp-rune/mcp-rune/server'
-import { vectorStorage } from '@mcp-rune/mcp-rune/runtime'
+import { logger, vectorStorage } from '@mcp-rune/mcp-rune/runtime'
 import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/vendor/pgvector'
 import { assertMigrationsCurrent } from '@mcp-rune/mcp-rune/db/migrations'
 import {
@@ -13,7 +13,7 @@ import {
   FORM_STRATEGY_TOOL_CLASSES,
   ToolRegistry
 } from '@mcp-rune/mcp-rune/tools'
-import type { ApiClient } from '@mcp-rune/mcp-rune/core'
+import { frameworkConfigSchema, loadConfig, type ApiClient } from '@mcp-rune/mcp-rune/core'
 
 import { bookshelfModule } from './domain/index.js'
 import { generateGraphFixtures } from './fixtures/generate-books.js'
@@ -22,8 +22,47 @@ import { Book } from './models/book.js'
 import { Genre } from './models/genre.js'
 import { BookPrompt } from './prompts/book-prompt.js'
 
-const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://bookshelf:bookshelf@localhost:5432/bookshelf'
-const GRAPH_SIZE = Number(process.env.BOOKSHELF_GRAPH_SIZE ?? 500)
+// Single declarative config: this example's app vars plus mcp-rune's logging +
+// runtime fragment. Spreading frameworkConfigSchema routes LOG_*/NODE_ENV
+// through the same loadConfig (validated, masked) and feeds configureLogging,
+// instead of the logger reading process.env behind your back.
+const config = loadConfig({
+  ...frameworkConfigSchema,
+  database: {
+    url: {
+      env: 'DATABASE_URL',
+      default: 'postgres://bookshelf:bookshelf@localhost:5432/bookshelf',
+      sensitive: true,
+      doc: 'PostgreSQL connection string (pgvector)'
+    }
+  },
+  graph: {
+    size: {
+      env: 'BOOKSHELF_GRAPH_SIZE',
+      type: 'integer',
+      default: 500,
+      doc: 'Number of books in the generated graph dataset'
+    }
+  }
+}) as unknown as {
+  logging: {
+    level: string
+    format?: 'text' | 'json'
+    fileFormat?: 'text' | 'json'
+    fileEnabled: boolean
+  }
+  runtime: { environment: string }
+  database: { url: string }
+  graph: { size: number }
+}
+
+logger.configureLogging({
+  ...config.logging,
+  production: config.runtime.environment === 'production'
+})
+
+const DATABASE_URL = config.database.url
+const GRAPH_SIZE = config.graph.size
 
 const MODEL_CLASSES = { book: Book, author: Author, genre: Genre }
 
