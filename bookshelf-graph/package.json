@@ -9,7 +9,7 @@
     "start": "tsx server.ts"
   },
   "dependencies": {
-    "@mcp-rune/mcp-rune": "^0.104.1",
+    "@mcp-rune/mcp-rune": "^0.105.1",
     "pg": "^8.18.0"
   },
   "devDependencies": {
