@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Dependencies
+
+- Bump `@mcp-rune/mcp-rune` from `^0.105.1` to `^0.107.0` across every example (`bookshelf`, `bookshelf-advanced`, `bookshelf-graph`, `bookshelf-remote`, `bookshelf-rest`, `tasks`). Adopts the framework's epic #348 architectural batch (0.106 → 0.107): a typed error taxonomy at the DataLayer seam, record-level semantic search and edge-graph path queries, registry-level search config, and automatic boot validation — alongside several deliberate pre-1.0 BREAKING clean-ups. Every example still typechecks (`npx tsc --noEmit`); the only source change required is the pgvector adapter subpath rename (see Changed).
+
+### Changed
+
+- pgvector adapter import path `@mcp-rune/mcp-rune/runtime/vendor/pgvector` → `@mcp-rune/mcp-rune/runtime/integrations/pgvector` in `bookshelf-graph` (`config.ts`, `scripts/ingest.ts`). Framework ADR 0005 renamed `src/runtime/vendor/` → `integrations/`, because the folder holds integration facades and a first-party pgvector adapter, not vendored source.
+
 ## [0.1.0] - 2026-06-09
 
 ### Dependencies

@@ -4,7 +4,7 @@
   "description": "mcp-rune example showing advanced configuration knobs wired up end-to-end",
   "type": "module",
   "dependencies": {
-    "@mcp-rune/mcp-rune": "^0.105.1"
+    "@mcp-rune/mcp-rune": "^0.107.0"
   },
   "devDependencies": {
     "tsx": "^4.22.4",

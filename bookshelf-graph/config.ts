@@ -6,7 +6,7 @@ import { DomainRegistry, InMemoryDomainAdapter } from '@mcp-rune/mcp-rune/domain
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer } from '@mcp-rune/mcp-rune/server'
 import { logger, vectorStorage } from '@mcp-rune/mcp-rune/runtime'
-import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/vendor/pgvector'
+import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/integrations/pgvector'
 import { assertMigrationsCurrent } from '@mcp-rune/mcp-rune/db/migrations'
 import {
   DATA_TOOL_CLASSES,
