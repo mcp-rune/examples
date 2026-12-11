@@ -1,51 +1,80 @@
 # Bookshelf REST Example
 
-The [`bookshelf`](../bookshelf) example with the in-memory adapter swapped for a **real HTTP backend**. Same `Book` model, same prompts, same tools — only `config.ts` and the new `api/` directory change. The point is to make the adapter seam concrete: production deployments swap `createInMemoryDataLayer` for `createApiClient`, and nothing else in the codebase moves.
+The [`bookshelf`](../bookshelf) example with the in-memory adapter swapped for a **real HTTP backend** that accepts only tokens issued for it. Same `Book` model, same prompts, same tools. The point is to make two seams concrete: the data layer, where production deployments swap `createInMemoryDataLayer` for `createApiClient`, and the backend token, where the MCP server reaches the API with a token issued for the API, never with the token the MCP client presented.
 
-Two processes ship together: a tiny Express server that owns the data, and the MCP server that drives it.
+Three processes run together: Keycloak as the authorization server, a tiny Express API that owns the data, and the MCP server that drives it over HTTP in OAuth mode.
+
+## How a tool call reaches the API
+
+```
+MCP client           MCP server (:4100)                Keycloak (:8080)             API (:3001)
+    |                       |                                 |                         |
+    | POST /mcp             |                                 |                         |
+    | Bearer <client token> |                                 |                         |
+    | aud: localhost:4100/mcp, mcp-server                     |                         |
+    | --------------------> | introspect client token ------> |                         |
+    |                       | token exchange (RFC 8693) ----> |                         |
+    |                       |   audience=backend-api          |                         |
+    |                       | <------ <API token> aud: backend-api                      |
+    |                       | GET /books, Bearer <API token> -------------------------> |
+    |                       |                                 | <-- introspect -------- |
+    |                       |                                 |   active, aud names     |
+    |                       |                                 |   backend-api: 200      |
+    | <------------------- result ------------------------------------------------------|
+```
+
+- The MCP server introspects every client token and accepts it only when its `aud` names the server, `http://localhost:4100/mcp`.
+- When a tool reaches the API, the server exchanges the client token at Keycloak for a token whose audience is the API (`oauth.backend` in `server.ts`), and `FetchApiClient` sends that token as `Authorization: Bearer`.
+- The API introspects every bearer token with its own client and answers `401` unless the token is active and its `aud` names the API. The client's own token, issued for the MCP server, is refused.
 
 ## Quick Start
 
+Requires Docker, `curl` and `jq`.
+
 ```bash
 cd bookshelf-rest
+docker compose up -d
+until curl -sf http://localhost:8080/realms/mcp > /dev/null; do sleep 2; done
 npm install
-npm run dev
+npm run api &
+npm start
 ```
 
-`npm run dev` boots both processes via `concurrently`:
+`docker compose up -d` starts Keycloak 26.4 with the `mcp` realm imported from `keycloak/mcp-realm.json`:
 
-- `api,` (blue) — Express on `http://localhost:3001` with three seeded books
-- `mcp,` (magenta) — stdio MCP server talking to the API via `FetchApiClient`
+| Client        | Role                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `live-check`  | A public client standing in for the MCP client: signs in the user `reader` (password `reader`); its tokens name the MCP server in `aud` |
+| `mcp-server`  | The MCP server's confidential client: introspects client tokens and may exchange them (standard token exchange) for `backend-api` |
+| `backend-api` | The API's confidential client: the audience of the tokens the API accepts, and the client it introspects with                |
 
-To connect the Inspector to the running MCP server, in a separate terminal:
+The client secrets, the user's password and every value in `demo.env`, which `npm run api` and `npm start` read, are local-only demo credentials for that realm. Never deploy them.
+
+In a second terminal, sign in as `reader` and call a tool that reads the API:
 
 ```bash
-npx @modelcontextprotocol/inspector -- npx tsx server.ts
+TOKEN=$(curl -s -d grant_type=password -d client_id=live-check -d username=reader -d password=reader \
+  http://localhost:8080/realms/mcp/protocol/openid-connect/token | jq -r .access_token)
+
+curl -s http://localhost:4100/mcp -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"find_records","arguments":{"model":"book","per_page":1}}}' \
+  | sed -n 's/^data: //p' | jq -c '.result.structuredContent'
+# {"model":"book","records":[{"id":"1","title":"Clean Code",...}],"pagination":{...}}
 ```
 
-(Inspector spawns its own MCP process; both can talk to the same Express API since the API process is shared in-memory by anything that connects to `localhost:3001`.)
+The API refuses the client's own token, since it was issued for the MCP server:
 
-## Claude Desktop configuration
-
-```json
-{
-  "mcpServers": {
-    "bookshelf-rest": {
-      "command": "npx",
-      "args": ["tsx", "/abs/path/to/bookshelf-rest/server.ts"],
-      "env": {
-        "BOOKSHELF_API_URL": "http://localhost:3001"
-      }
-    }
-  }
-}
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3001/books -H "Authorization: Bearer $TOKEN"
+# 401
 ```
 
-You still need the Express API running (`npm run dev:api`) when Claude Desktop spawns the MCP server.
+Stop everything with `kill %1` (the API) and `docker compose down`.
 
 ## Diff vs `bookshelf` — the adapter swap
 
-The MCP-facing code is nearly identical to the in-memory bookshelf. The only meaningful change is in `config.ts`:
+The MCP-facing code is nearly identical to the in-memory bookshelf. The data-layer change is in `config.ts`:
 
 **`bookshelf/config.ts`** (in-memory):
 
@@ -68,13 +97,29 @@ const toolRegistry = new ToolRegistry({
   toolClasses: DATA_TOOL_CLASSES,
   models: MODEL_CLASSES,
   promptRegistry,
-  createApiClient: () => new FetchApiClient(API_BASE_URL)
-  // No `dataLayer` — ToolRegistry's default factory wraps ModelService
-  // around the ApiClient we provided.
+  createApiClient: (token) => new FetchApiClient(API_BASE_URL, token)
 })
 ```
 
-Two lines change: drop `dataLayer`, swap the stub `ApiClient` for a real `FetchApiClient`. Every tool, prompt, and app keeps working unchanged.
+Drop `dataLayer`, and build a real `FetchApiClient` from the token the framework hands `createApiClient`: `ToolRegistry`'s default factory wraps `ModelService` around it. Every tool, prompt, and app keeps working unchanged.
+
+## The backend token
+
+`server.ts` runs `HttpServer` in OAuth mode and names the API in `OAuthService`'s `backend` option:
+
+```ts
+const oauth = new OAuthService({
+  authServerUrl: env('AUTH_SERVER_URL'),
+  clientId: env('MCP_CLIENT_ID'),
+  clientSecret: env('MCP_CLIENT_SECRET'),
+  redirectUri: `${BASE_URL}/oauth/callback`,
+  backend: { audience: env('API_AUDIENCE') }
+})
+```
+
+`HttpServer` refuses to start in OAuth mode without a backend, and refuses a backend that names the MCP server itself. An authorization server without token exchange is served through `HttpServer`'s `backendToken` option instead; see [Backend tokens](https://github.com/mcp-rune/mcp-rune/blob/master/docs/guides/07-auth-and-transport/oauth2-discovery.md#backend-tokens) in the auth guide.
+
+The API's check is the middleware at the top of `api/server.ts`: it introspects the bearer token at Keycloak with the API's own client and lets the request through only when the token is active and its `aud` names `API_AUDIENCE`.
 
 ## The flat-REST convention
 
@@ -107,17 +152,21 @@ The same nine data tools, all dispatching against the real HTTP backend:
 ```
 bookshelf-rest/
 ├── api/
-│   ├── server.ts          Express app on port 3001
+│   ├── server.ts          Express app on port 3001; refuses tokens not issued for it
 │   ├── store.ts           In-process Map<id, Book> (replace with your DB)
-│   └── fetch-client.ts    Implements ApiClient against the Express API
+│   └── fetch-client.ts    Implements ApiClient against the Express API, with a bearer token
 ├── conventions/
 │   └── flat-rest-convention.ts   Plain JSON, no envelope
+├── keycloak/
+│   └── mcp-realm.json     Realm import: the user, the three clients, the audience mappers
 ├── models/
 │   └── book.ts            (same as bookshelf, plus convention override)
 ├── prompts/
 │   └── book-prompt.ts     (verbatim from bookshelf)
 ├── config.ts              FetchApiClient wired via createApiClient
-├── server.ts              StdioServer entry point
+├── demo.env               Local-only demo settings for the realm
+├── docker-compose.yml     Keycloak with the realm import
+├── server.ts              HttpServer entry point, OAuth mode, on port 4100
 └── tsconfig.json
 ```
 

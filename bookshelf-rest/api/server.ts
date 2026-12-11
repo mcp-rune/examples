@@ -1,10 +1,54 @@
 import express from 'express'
 import { createBook, deleteBook, getBook, listBooks, updateBook } from './store.js'
 
-const PORT = Number(process.env.PORT ?? 3001)
+function env(name: string): string {
+  const value = process.env[name]
+  if (!value) throw new Error(`${name} is not set; npm run api reads it from demo.env`)
+  return value
+}
+
+const PORT = Number(process.env.API_PORT ?? 3001)
+const AUTH_SERVER_URL = env('AUTH_SERVER_URL')
+const API_AUDIENCE = env('API_AUDIENCE')
+const API_CLIENT_ID = env('API_CLIENT_ID')
+const API_CLIENT_SECRET = env('API_CLIENT_SECRET')
+
+let introspectionEndpoint: string | undefined
+
+async function getIntrospectionEndpoint(): Promise<string> {
+  if (!introspectionEndpoint) {
+    const res = await fetch(`${AUTH_SERVER_URL}/.well-known/openid-configuration`)
+    if (!res.ok) throw new Error(`Discovery at ${AUTH_SERVER_URL} answered ${res.status}`)
+    const metadata = (await res.json()) as { introspection_endpoint: string }
+    introspectionEndpoint = metadata.introspection_endpoint
+  }
+  return introspectionEndpoint
+}
+
+async function isIssuedForThisApi(token: string): Promise<boolean> {
+  const res = await fetch(await getIntrospectionEndpoint(), {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${API_CLIENT_ID}:${API_CLIENT_SECRET}`).toString('base64')}`
+    },
+    body: new URLSearchParams({ token })
+  })
+  if (!res.ok) throw new Error(`Introspection answered ${res.status}`)
+  const { active, aud } = (await res.json()) as { active: boolean; aud?: string | string[] }
+  return active && [aud ?? []].flat().includes(API_AUDIENCE)
+}
 
 const app = express()
 app.use(express.json())
+
+app.use(async (req, res, next) => {
+  const token = req.headers.authorization?.match(/^Bearer (.+)$/i)?.[1]
+  if (!token || !(await isIssuedForThisApi(token))) {
+    res.status(401).set('WWW-Authenticate', 'Bearer error="invalid_token"').json({ error: 'invalid_token' })
+    return
+  }
+  next()
+})
 
 app.get('/books', (req, res) => {
   const page = Number(req.query.page ?? 1)

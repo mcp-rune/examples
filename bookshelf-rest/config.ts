@@ -28,9 +28,8 @@ const toolRegistry = new ToolRegistry({
   toolClasses: DATA_TOOL_CLASSES,
   models: MODEL_CLASSES,
   serverContext: { name: 'Bookshelf REST' },
-  namespace: 'bookshelf',
   promptRegistry,
-  createApiClient: () => new FetchApiClient(API_BASE_URL)
+  createApiClient: (token) => new FetchApiClient(API_BASE_URL, token)
 })
 
 const appRegistry = createDefaultAppRegistry({

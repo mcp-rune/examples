@@ -3,10 +3,14 @@ import type { ApiClient, RequestOptions } from '@mcp-rune/mcp-rune/core'
 /**
  * Minimal `ApiClient` implementation backed by global `fetch`. Used by
  * `ModelService` (the framework's default DataLayer) to dispatch CRUD
- * against the local Express server in `api/`.
+ * against the local Express server in `api/`, presenting the token it is
+ * built with as a bearer token.
  */
 export class FetchApiClient implements ApiClient {
-  constructor(public readonly baseUrl: string) {}
+  constructor(
+    public readonly baseUrl: string,
+    private readonly token: string
+  ) {}
 
   async get(
     url: string,
@@ -53,7 +57,10 @@ export class FetchApiClient implements ApiClient {
     const fullUrl = url.startsWith('http') ? url : `${this.baseUrl}/${url.replace(/^\//, '')}`
     const res = await fetch(fullUrl, {
       method,
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+        ...(body !== undefined && { 'Content-Type': 'application/json' })
+      },
       body: body !== undefined ? JSON.stringify(body) : undefined
     })
     if (!res.ok) {

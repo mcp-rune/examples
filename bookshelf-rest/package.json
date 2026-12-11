@@ -1,12 +1,11 @@
 {
   "name": "bookshelf-rest-mcp",
   "version": "1.0.0",
-  "description": "HTTP-backed mcp-rune example: same Book model, real Express API",
+  "description": "HTTP-backed mcp-rune example: same Book model, a real Express API that accepts only tokens issued for it",
   "type": "module",
   "scripts": {
-    "dev": "concurrently --names api,mcp --prefix-colors blue,magenta \"npm run dev:api\" \"npm run dev:mcp\"",
-    "dev:api": "tsx api/server.ts",
-    "dev:mcp": "tsx server.ts"
+    "api": "tsx --env-file=demo.env api/server.ts",
+    "start": "tsx --env-file=demo.env server.ts"
   },
   "dependencies": {
     "@mcp-rune/mcp-rune": "^0.108.0",
@@ -14,7 +13,6 @@
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
-    "concurrently": "^9.1.0",
     "tsx": "^4.22.0",
     "typescript": "^5.8.0"
   }
