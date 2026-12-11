@@ -35,7 +35,7 @@ async function isIssuedForThisApi(token: string): Promise<boolean> {
   })
   if (!res.ok) throw new Error(`Introspection answered ${res.status}`)
   const { active, aud } = (await res.json()) as { active: boolean; aud?: string | string[] }
-  return active && [aud ?? []].flat().includes(API_AUDIENCE)
+  return active === true && [aud ?? []].flat().includes(API_AUDIENCE)
 }
 
 const app = express()
