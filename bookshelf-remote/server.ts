@@ -21,5 +21,5 @@ const server = new HttpServer({
   isProduction: process.env.NODE_ENV === 'production'
 })
 
-server.start()
+await server.start()
 console.log(`bookshelf-remote MCP server listening on ${BASE_URL}/mcp`)

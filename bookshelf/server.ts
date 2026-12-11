@@ -9,4 +9,4 @@ const server = new StdioServer({
   mcp: mcpConfig
 })
 
-server.start()
+await server.start()

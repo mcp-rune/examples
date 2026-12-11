@@ -28,7 +28,7 @@ import { createInMemoryDataLayer, loadFixturesFromJson } from '@mcp-rune/mcp-run
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import { DomainRegistry, InMemoryDomainAdapter } from '@mcp-rune/mcp-rune/domain'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
-import { createServer } from '@mcp-rune/mcp-rune/server'
+import { createServer, type McpServerRequest } from '@mcp-rune/mcp-rune/server'
 import {
   DATA_TOOL_CLASSES,
   FORM_STRATEGY_TOOL_CLASSES,
@@ -161,14 +161,12 @@ function buildAppRegistry() {
 //   kinds:          Record<string, KindExtension> — custom or overridden
 //                   kinds, keyed by `"kind"` or `"kind:format"`. See
 //                   `bookshelf-advanced/kinds/isbn-kind.ts`.
-//   searchGroups:   Record<string, SearchGroup> — AppRegistry-level search
-//                   routing.
-//   defaultShaper:  SearchRequestShaper — shape outbound search requests.
+//   searchGroups:   Record<string, SearchGroup> — the picker's labels; each
+//                   group must also be declared on the ToolRegistry, which
+//                   routes it.
 //   headerIcon:     string — SVG data URI for the app chrome header icon.
-//   apiUrl,
-//   createApiClient,
-//   dataLayer:      same shapes as Chapters 3/5; pass here when the apps
-//                   should run against a different backend than the tools.
+//   The apps read and write through the ToolRegistry's data layer (Chapters
+//   3/5); the app registry takes no data-access option of its own.
 
 // ─── Chapter 5 · Data Layer ─────────────────────────────────────────────────
 // What lives here: the DataLayer factory. The default `ModelService` adapter
@@ -256,8 +254,9 @@ function buildApiClientFactory(): () => ApiClient {
 
 // Advanced model-layer options:
 //   createApiClient: (token) => createApiClient(token, { apiUrl, … })
-//     — invoked per auth-gated tool call with the bearer token. See
-//     `bookshelf-rest/api/fetch-client.ts` for a real fetch-based example.
+//     — invoked per auth-gated tool call with the token `getAccessToken`
+//     resolves: over HTTP with OAuth, a token issued for the backend, never
+//     the client's own. See `bookshelf-rest/` for a real fetch-based example.
 //   Per-model `static api = { endpoint, convention: jsonApiConvention }`
 //     overrides the server-wide default convention for that model.
 //   Conventions ship from `@mcp-rune/mcp-rune/api-conventions`:
@@ -276,24 +275,14 @@ const appRegistry = buildAppRegistry()
 export const mcpConfig = {
   name: 'bookshelf-mcp',
 
-  createServer({
-    sessionId,
-    transport,
-    getAccessToken
-  }: {
-    sessionId: string
-    transport: string
-    getAccessToken: () => Promise<string>
-  }) {
+  createServer(request: McpServerRequest) {
     return createServer({
       name: 'bookshelf-mcp',
       version: '1.0.0',
-      sessionId,
-      transport,
+      ...request,
       toolRegistry,
       promptRegistry,
-      appRegistry,
-      getAccessToken
+      appRegistry
     })
   }
 }

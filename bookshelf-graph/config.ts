@@ -4,7 +4,7 @@ import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import { DomainRegistry, InMemoryDomainAdapter } from '@mcp-rune/mcp-rune/domain'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
-import { createServer } from '@mcp-rune/mcp-rune/server'
+import { createServer, type McpServerRequest } from '@mcp-rune/mcp-rune/server'
 import { logger, vectorStorage } from '@mcp-rune/mcp-rune/runtime'
 import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/integrations/pgvector'
 import { assertMigrationsCurrent } from '@mcp-rune/mcp-rune/db/migrations'
@@ -124,24 +124,14 @@ const appRegistry = createDefaultAppRegistry({
 export const mcpConfig = {
   name: 'bookshelf-graph-mcp',
 
-  createServer({
-    sessionId,
-    transport,
-    getAccessToken
-  }: {
-    sessionId: string
-    transport: string
-    getAccessToken: () => Promise<string>
-  }) {
+  createServer(request: McpServerRequest) {
     return createServer({
       name: 'bookshelf-graph-mcp',
       version: '1.0.0',
-      sessionId,
-      transport,
+      ...request,
       toolRegistry,
       promptRegistry,
-      appRegistry,
-      getAccessToken
+      appRegistry
     })
   }
 }

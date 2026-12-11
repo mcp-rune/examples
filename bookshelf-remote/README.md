@@ -1,42 +1,34 @@
 # Bookshelf Remote Example
 
-The [`bookshelf`](../bookshelf) example deployed as a **remote MCP server**:
-HTTP transport, static-token auth by default, OAuth2 documented as the
-production path. Use this when your MCP client lives in another process,
-another machine, or another network.
+The [`bookshelf`](../bookshelf) example deployed as a **remote MCP server**: HTTP transport in token mode, with no client authentication, and OAuth2 documented as the production path. Use this when your MCP client lives in another process, another machine, or another network.
 
-The same `Book` model and prompts; only the server entry changes from
-`StdioServer` to `HttpServer`.
+The same `Book` model and prompts; only the server entry changes from `StdioServer` to `HttpServer`.
 
-## Quick Start (static token)
+## Quick Start (token mode)
 
 ```bash
 cd bookshelf-remote
 npm install
 cp .env.example .env
-# Edit .env and set HTTP_ACCESS_TOKEN to a long random string
+# Edit .env and set HTTP_ACCESS_TOKEN; npm start reads .env
 
 npm start
 ```
 
-The server listens on `http://localhost:4100/mcp`. Test it from a separate
-terminal:
+The server listens on `http://localhost:4100/mcp`. Test it from a separate terminal:
 
 ```bash
-curl -s http://localhost:4100/.well-known/oauth-protected-resource | jq
-# (returns the resource metadata document RFC 9728)
-
-# Inspect tools (replace TOKEN with HTTP_ACCESS_TOKEN from .env)
 curl -s http://localhost:4100/mcp \
-  -H "Authorization: Bearer TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"find_records","arguments":{"model":"book","per_page":1}}}'
 ```
+
+Token mode authenticates no client: `HttpServer` serves every caller that reaches it, and `HTTP_ACCESS_TOKEN` is the token its tools reach the backend with (unused here, since the data is in memory). Keep a token-mode server on a network you trust, and use OAuth2 for anything else.
 
 ## Local stdio fallback
 
-For day-to-day development (Inspector, Claude Desktop) where you want the
-faster stdio loop, the same config powers a `StdioServer`:
+For day-to-day development (Inspector, Claude Desktop) where you want the faster stdio loop, the same config powers a `StdioServer`:
 
 ```bash
 npm run start:local
@@ -44,13 +36,11 @@ npm run start:local
 npx @modelcontextprotocol/inspector -- npx tsx servers/local.ts
 ```
 
-`servers/local.ts` imports `mcpConfig` from the same `config.ts` — there is
-no code duplication between local and remote modes.
+`servers/local.ts` imports `mcpConfig` from the same `config.ts` — there is no code duplication between local and remote modes.
 
 ## Claude Desktop (remote)
 
-Claude Desktop currently invokes MCP servers via stdio, so for the local
-stdio fallback the config block matches `bookshelf`:
+Claude Desktop currently invokes MCP servers via stdio, so for the local stdio fallback the config block matches `bookshelf`:
 
 ```json
 {
@@ -63,63 +53,41 @@ stdio fallback the config block matches `bookshelf`:
 }
 ```
 
-Remote (HTTP) Claude Desktop support is in flux; track the
-[MCP spec](https://modelcontextprotocol.io) for the current bridge story.
-The HTTP server in this template is spec-compliant and can be driven by
-any client that speaks the streamable-HTTP transport.
+Remote (HTTP) Claude Desktop support is in flux; track the [MCP spec](https://modelcontextprotocol.io) for the current bridge story. The HTTP server in this template is spec-compliant and can be driven by any client that speaks the streamable-HTTP transport.
 
 ## Upgrading to OAuth2
 
-Static-token mode (the default here) is the simplest viable auth — it
-boots without an OAuth provider and works for prototyping. For production,
-swap to OAuth2 discovery:
+For production, run `HttpServer` in OAuth mode: it becomes an OAuth 2.0 resource server that introspects every client token at your authorization server and accepts it only when its audience is this server, `${BASE_URL}/mcp`.
 
-1. **Pick an OAuth provider** — Auth0, Okta, Keycloak, your own
-   `openid-client`-based service.
-2. **Drop the static token**, **add the OAuth config**:
+1. **Pick an authorization server** that serves OpenID Connect Discovery and token introspection — Keycloak, Auth0, Okta. Register this server as a confidential client there.
+2. **Replace the token with an `OAuthService`**, and name your backend in its `backend` option:
 
    ```ts
    import { OAuthService } from '@mcp-rune/mcp-rune/oauth2'
 
    const oauth = new OAuthService({
-     issuer: process.env.OAUTH_ISSUER!,
-     clientId: process.env.OAUTH_CLIENT_ID!,
-     clientSecret: process.env.OAUTH_CLIENT_SECRET!
+     authServerUrl: process.env.AUTH_SERVER_URL!,
+     clientId: process.env.MCP_CLIENT_ID!,
+     clientSecret: process.env.MCP_CLIENT_SECRET!,
+     redirectUri: `${BASE_URL}/oauth/callback`,
+     backend: { audience: process.env.API_AUDIENCE! }
    })
 
-   const server = new HttpServer({
-     port: PORT,
-     baseUrl: BASE_URL,
-     oauth,                        // ← replaces accessToken
-     mcp: mcpConfig
-   })
+   await new HttpServer({ port: PORT, baseUrl: BASE_URL, oauth, mcp: mcpConfig }).start()
    ```
 
-3. **Wire `.env`** with `OAUTH_ISSUER`, `OAUTH_CLIENT_ID`,
-   `OAUTH_CLIENT_SECRET`. The framework auto-publishes discovery at
-   `${baseUrl}/.well-known/oauth-authorization-server`
-   (RFC 8414) and `${baseUrl}/.well-known/oauth-protected-resource`
-   (RFC 9728).
-4. **Restart**. Strict MCP clients (Inspector, Claude Desktop's bridge)
-   will discover the OAuth endpoints, do PKCE, and present a bearer
-   token on `/mcp` requests.
+   `authServerUrl` is the authorization server's issuer. `backend` names the API your tools call, by `audience` or by `resource`: the server never passes the client's token on, but exchanges it (RFC 8693) for a token issued for that backend, and `createApiClient` receives that one. `HttpServer` refuses to start in OAuth mode without a backend. Allow this server's client the token-exchange grant at the authorization server; an authorization server without token exchange is served through `HttpServer`'s `backendToken` option instead.
+3. **Make the backend accept only its own audience**: it must refuse a token issued for this server.
 
-The framework enforces audience binding (RFC 8707) automatically — the
-token issued for `${baseUrl}/mcp` is rejected if it's presented to a
-different resource.
+[`bookshelf-rest`](../bookshelf-rest) runs this end to end: Keycloak from a compose file, the MCP server in OAuth mode with `backend` naming its API, and an API that refuses the client's own token.
+
+The server serves Protected Resource Metadata (RFC 9728) at `${BASE_URL}/.well-known/oauth-protected-resource/mcp`, naming the authorization server's issuer; clients discover, authorize and obtain their tokens at the authorization server itself. The [auth guide](https://github.com/mcp-rune/mcp-rune/blob/master/docs/guides/07-auth-and-transport/oauth2-discovery.md) covers each step.
 
 ## Deployment notes
 
-- **`HTTP_ACCESS_TOKEN`** in static-token mode should be a long random
-  string. Rotate by setting a new value and restarting.
-- **`BASE_URL`** must be the **public** URL clients reach (not
-  `http://localhost`) in production — the framework injects it into the
-  RFC 9728 resource metadata document so client-side discovery works.
-- **Persistent token storage** matters only for the OAuth path; the
-  framework's default `OAuthService` ships an in-memory token store for
-  dev. Wire a Postgres/Redis store before production.
-- **CORS**: pass `corsOrigins` to `HttpServer` to control which clients
-  can connect from a browser context.
+- **`HTTP_ACCESS_TOKEN`** in token mode is the credential the tools reach the backend with, not a client password: it authenticates no caller.
+- **`BASE_URL`** must be the **public** URL clients reach (not `http://localhost`) in production — the framework injects it into the RFC 9728 resource metadata document so client-side discovery works.
+- **CORS**: pass `corsOrigins` to `HttpServer` to control which clients can connect from a browser context.
 
 ## Project structure
 
@@ -139,11 +107,6 @@ bookshelf-remote/
 
 ## Going further
 
-- [OAuth2 in mcp-rune](https://mcp-rune.dev/docs/oauth) — discovery, PKCE,
-  resource binding, what the framework handles vs. what you wire.
-- [HttpServer reference](https://mcp-rune.dev/docs/http-server) — all
-  options, extension hooks, middleware injection points.
-- [Data layer guide](https://mcp-rune.dev/docs/data-layer) — same swap as
-  in [`bookshelf-rest`](../bookshelf-rest) applies here: the in-memory
-  adapter can be replaced with an HTTP-backed one without touching the
-  transport layer.
+- [OAuth2 in mcp-rune](https://mcp-rune.dev/docs/oauth) — discovery, PKCE, resource binding, what the framework handles vs. what you wire.
+- [HttpServer reference](https://mcp-rune.dev/docs/http-server) — all options, extension hooks, middleware injection points.
+- [Data layer guide](https://mcp-rune.dev/docs/data-layer) — same swap as in [`bookshelf-rest`](../bookshelf-rest) applies here: the in-memory adapter can be replaced with an HTTP-backed one without touching the transport layer.
