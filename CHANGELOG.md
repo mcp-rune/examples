@@ -9,9 +9,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Dependencies
 
 - Bump `@mcp-rune/mcp-rune` from `^0.105.1` to `^0.107.0` across every example (`bookshelf`, `bookshelf-advanced`, `bookshelf-graph`, `bookshelf-remote`, `bookshelf-rest`, `tasks`). Adopts the framework's epic #348 architectural batch (0.106 → 0.107): a typed error taxonomy at the DataLayer seam, record-level semantic search and edge-graph path queries, registry-level search config, and automatic boot validation — alongside several deliberate pre-1.0 BREAKING clean-ups. Every example still typechecks (`npx tsc --noEmit`); the only source change required is the pgvector adapter subpath rename (see Changed).
+- Bump `@mcp-rune/mcp-rune` from `^0.107.0` to `^0.108.0` across every example. 0.108.0 serves protocol revisions 2026-07-28 and 2025-11-25 per request on MCP SDK 2.x, with no session. Each `createServer` callback takes the `McpServerRequest` and spreads it into `createServer`, and every entry point awaits `start()`.
+
+### Security
+
+- `bookshelf-rest`'s API introspects every bearer token with its own client and answers `401` unless the token is active and its `aud` names the API; it checked no token before. The MCP server runs over HTTP in OAuth mode with `oauth.backend` naming the API, so tools reach it with a token exchanged for the API's audience, never the client's own; `FetchApiClient` sends that token as `Authorization: Bearer`. `docker-compose.yml` starts Keycloak with the realm import in `keycloak/`, and `demo.env` holds its local-only demo settings. The stdio entry point and `npm run dev` are gone: start the API with `npm run api` and the server with `npm start`.
+- `bookshelf-remote`'s README called token mode static-token auth; token mode authenticates no client, and the README says so. Its "Upgrading to OAuth2" section builds `OAuthService` with `authServerUrl` and a `backend`, which `HttpServer` in OAuth mode requires, and points at `bookshelf-rest`.
 
 ### Changed
 
+- `bookshelf-rest` no longer sets `namespace` on its `ToolRegistry`, which prefixed every API path with `/bookshelf`, so every data tool answered `404`.
+- `bookshelf-remote`'s `npm start` reads `.env`, as its Quick Start says.
+- `bookshelf/config.ts` no longer lists `apiUrl`, `createApiClient`, `dataLayer` and `defaultShaper` as app registry options: the apps use the `ToolRegistry`'s data layer.
 - pgvector adapter import path `@mcp-rune/mcp-rune/runtime/vendor/pgvector` → `@mcp-rune/mcp-rune/runtime/integrations/pgvector` in `bookshelf-graph` (`config.ts`, `scripts/ingest.ts`). Framework ADR 0005 renamed `src/runtime/vendor/` → `integrations/`, because the folder holds integration facades and a first-party pgvector adapter, not vendored source.
 
 ## [0.1.0] - 2026-06-09
