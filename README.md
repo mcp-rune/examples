@@ -59,11 +59,11 @@ npm link @mcp-rune/mcp-rune
 ## Adding a new template
 
 1. Create a top-level directory named after the template (lowercase, kebab-case).
-2. Include a self-contained `package.json` with `@mcp-rune/mcp-rune` as a published version, plus `.npmrc`, `tsconfig.json`, and a README that walks through setup and what the template demonstrates.
+2. Include a self-contained `package.json` with `@mcp-rune/mcp-rune` as a published version, plus `tsconfig.json`, and a README that walks through setup and what the template demonstrates.
 3. Add a row to the table above.
 4. Register the template ID in `@mcp-rune/create`'s registry so `--template <id>` resolves to this subdirectory.
 
-CI runs `npm ci` and `tsc --noEmit` against every template directory; a smoke job verifies `tiged` can extract each one cleanly.
+CI runs `npm install` and `tsc --noEmit` against every template directory, on pushes to main and on pull requests.
 
 ## License
 
