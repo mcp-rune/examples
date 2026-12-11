@@ -1,14 +1,8 @@
 # Bookshelf REST Example
 
-The [`bookshelf`](../bookshelf) example with the in-memory adapter swapped
-for a **real HTTP backend**. Same `Book` model, same prompts, same tools —
-only `config.ts` and the new `api/` directory change. The point is to
-make the adapter seam concrete: production deployments swap
-`createInMemoryDataLayer` for `createApiClient`, and nothing else in the
-codebase moves.
+The [`bookshelf`](../bookshelf) example with the in-memory adapter swapped for a **real HTTP backend**. Same `Book` model, same prompts, same tools — only `config.ts` and the new `api/` directory change. The point is to make the adapter seam concrete: production deployments swap `createInMemoryDataLayer` for `createApiClient`, and nothing else in the codebase moves.
 
-Two processes ship together: a tiny Express server that owns the data,
-and the MCP server that drives it.
+Two processes ship together: a tiny Express server that owns the data, and the MCP server that drives it.
 
 ## Quick Start
 
@@ -29,9 +23,7 @@ To connect the Inspector to the running MCP server, in a separate terminal:
 npx @modelcontextprotocol/inspector -- npx tsx server.ts
 ```
 
-(Inspector spawns its own MCP process; both can talk to the same Express
-API since the API process is shared in-memory by anything that connects to
-`localhost:3001`.)
+(Inspector spawns its own MCP process; both can talk to the same Express API since the API process is shared in-memory by anything that connects to `localhost:3001`.)
 
 ## Claude Desktop configuration
 
@@ -49,13 +41,11 @@ API since the API process is shared in-memory by anything that connects to
 }
 ```
 
-You still need the Express API running (`npm run dev:api`) when Claude
-Desktop spawns the MCP server.
+You still need the Express API running (`npm run dev:api`) when Claude Desktop spawns the MCP server.
 
 ## Diff vs `bookshelf` — the adapter swap
 
-The MCP-facing code is nearly identical to the in-memory bookshelf. The
-only meaningful change is in `config.ts`:
+The MCP-facing code is nearly identical to the in-memory bookshelf. The only meaningful change is in `config.ts`:
 
 **`bookshelf/config.ts`** (in-memory):
 
@@ -84,23 +74,17 @@ const toolRegistry = new ToolRegistry({
 })
 ```
 
-Two lines change: drop `dataLayer`, swap the stub `ApiClient` for a real
-`FetchApiClient`. Every tool, prompt, and app keeps working unchanged.
+Two lines change: drop `dataLayer`, swap the stub `ApiClient` for a real `FetchApiClient`. Every tool, prompt, and app keeps working unchanged.
 
 ## The flat-REST convention
 
-The `api/server.ts` Express app speaks plain JSON, not JSON:API. Models
-override the convention in their `api` block:
+The `api/server.ts` Express app speaks plain JSON, not JSON:API. Models override the convention in their `api` block:
 
 ```ts
 static override api = { endpoint: 'books', convention: flatRestConvention }
 ```
 
-`conventions/flat-rest-convention.ts` is a thin `BaseConvention` subclass
-that accepts list responses shaped `{ data: [...], total: N }` and pulls
-records through without an envelope. Production deployments would replace
-it with the convention matching the actual backend (e.g., JSON:API for
-many Rails APIs).
+`conventions/flat-rest-convention.ts` is a thin `BaseConvention` subclass that accepts list responses shaped `{ data: [...], total: N }` and pulls records through without an envelope. Production deployments would replace it with the convention matching the actual backend (e.g., JSON:API for many Rails APIs).
 
 ## What you get
 
@@ -139,10 +123,6 @@ bookshelf-rest/
 
 ## Going further
 
-- [Data layer guide](https://mcp-rune.dev/docs/data-layer) — the seam this template
-  demonstrates, with patterns for production deployments.
-- [API client guide](https://mcp-rune.dev/docs/api-client) — building richer
-  `ApiClient` implementations (auth headers, retry, logging).
-- [API conventions](https://mcp-rune.dev/docs/api-config) — when to override the default
-  JSON:API convention, and what `BaseConvention` methods you need to
-  implement for other shapes.
+- [Data layer guide](https://mcp-rune.dev/docs/data-layer) — the seam this template demonstrates, with patterns for production deployments.
+- [API client guide](https://mcp-rune.dev/docs/api-client) — building richer `ApiClient` implementations (auth headers, retry, logging).
+- [API conventions](https://mcp-rune.dev/docs/api-config) — when to override the default JSON:API convention, and what `BaseConvention` methods you need to implement for other shapes.

@@ -4,11 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP SDK](https://img.shields.io/badge/MCP_SDK-1.x-blue)](https://github.com/modelcontextprotocol/typescript-sdk)
 
-Runnable templates for [mcp-rune](https://github.com/mcp-rune/mcp-rune), the
-model-driven framework for building Model Context Protocol servers.
+Runnable templates for [mcp-rune](https://github.com/mcp-rune/mcp-rune), the model-driven framework for building Model Context Protocol servers.
 
-Each subdirectory is a standalone project: clone it, `npm install`, run it.
-Or scaffold one with the official CLI:
+Each subdirectory is a standalone project: clone it, `npm install`, run it. Or scaffold one with the official CLI:
 
 ```bash
 npx @mcp-rune/create new my-app --template bookshelf
@@ -45,9 +43,7 @@ npm install
 
 ## Developing against unreleased `mcp-rune`
 
-When iterating on the framework and an example together, use `npm link`
-instead of editing the dep spec in `package.json` (kept clean for
-end-users):
+When iterating on the framework and an example together, use `npm link` instead of editing the dep spec in `package.json` (kept clean for end-users):
 
 ```bash
 # In your mcp-rune checkout
@@ -63,15 +59,11 @@ npm link @mcp-rune/mcp-rune
 ## Adding a new template
 
 1. Create a top-level directory named after the template (lowercase, kebab-case).
-2. Include a self-contained `package.json` with `@mcp-rune/mcp-rune` as a
-   published version, plus `.npmrc`, `tsconfig.json`, and a README that walks
-   through setup and what the template demonstrates.
+2. Include a self-contained `package.json` with `@mcp-rune/mcp-rune` as a published version, plus `.npmrc`, `tsconfig.json`, and a README that walks through setup and what the template demonstrates.
 3. Add a row to the table above.
-4. Register the template ID in `@mcp-rune/create`'s registry so
-   `--template <id>` resolves to this subdirectory.
+4. Register the template ID in `@mcp-rune/create`'s registry so `--template <id>` resolves to this subdirectory.
 
-CI runs `npm ci` and `tsc --noEmit` against every template directory; a smoke
-job verifies `tiged` can extract each one cleanly.
+CI runs `npm ci` and `tsc --noEmit` against every template directory; a smoke job verifies `tiged` can extract each one cleanly.
 
 ## License
 
