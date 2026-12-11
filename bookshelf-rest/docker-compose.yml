@@ -3,6 +3,6 @@ services:
     image: quay.io/keycloak/keycloak:26.4.0
     command: start-dev --import-realm
     ports:
-      - '8080:8080'
+      - '127.0.0.1:8080:8080'
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
