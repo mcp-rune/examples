@@ -43,7 +43,16 @@ app.use(express.json())
 
 app.use(async (req, res, next) => {
   const token = req.headers.authorization?.match(/^Bearer (.+)$/i)?.[1]
-  if (!token || !(await isIssuedForThisApi(token))) {
+  let issuedForThisApi = false
+  if (token) {
+    try {
+      issuedForThisApi = await isIssuedForThisApi(token)
+    } catch {
+      res.status(503).set('Retry-After', '30').json({ error: 'temporarily_unavailable' })
+      return
+    }
+  }
+  if (!issuedForThisApi) {
     res.status(401).set('WWW-Authenticate', 'Bearer error="invalid_token"').json({ error: 'invalid_token' })
     return
   }
