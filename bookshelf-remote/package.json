@@ -1,10 +1,10 @@
 {
   "name": "bookshelf-remote-mcp",
   "version": "1.0.0",
-  "description": "Remote-transport mcp-rune example: HTTP server with static-token auth (OAuth documented)",
+  "description": "Remote-transport mcp-rune example: HTTP server in token mode (OAuth documented)",
   "type": "module",
   "scripts": {
-    "start": "tsx server.ts",
+    "start": "tsx --env-file-if-exists=.env server.ts",
     "start:local": "tsx servers/local.ts"
   },
   "dependencies": {

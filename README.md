@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mcp-rune/examples/actions/workflows/ci.yml/badge.svg)](https://github.com/mcp-rune/examples/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![MCP SDK](https://img.shields.io/badge/MCP_SDK-1.x-blue)](https://github.com/modelcontextprotocol/typescript-sdk)
+[![MCP SDK](https://img.shields.io/badge/MCP_SDK-2.x-blue)](https://github.com/modelcontextprotocol/typescript-sdk)
 
 Runnable templates for [mcp-rune](https://github.com/mcp-rune/mcp-rune), the model-driven framework for building Model Context Protocol servers.
 
@@ -18,9 +18,9 @@ npx @mcp-rune/create new my-app --template bookshelf
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | [`bookshelf`](./bookshelf)                | One model, nine auto-generated tools, prompt-driven forms, interactive MCP apps, optional GraphRAG mode. The full surface of mcp-rune backed by an in-memory adapter — runs with zero external setup. |
 | [`tasks`](./tasks)                        | Three models (`project`, `task`, `tag`) with `belongsTo` + `hasMany` associations. Same nine tools — proves the polymorphic surface doesn't grow with your domain. In-memory adapter, 12 seeded tasks. |
-| [`bookshelf-rest`](./bookshelf-rest)      | Same `Book` model as `bookshelf`, but backed by a real Express server via the framework's `ApiClient` + `ModelService`. Adapter-swap demo — the only meaningful change is in `config.ts`. |
+| [`bookshelf-rest`](./bookshelf-rest)      | Same `Book` model as `bookshelf`, backed by a real Express API via the framework's `ApiClient` + `ModelService`. The MCP server runs over HTTP in OAuth mode and reaches the API with a token exchanged for the API's audience; the API refuses any other. Keycloak from `docker-compose.yml`. |
 | [`bookshelf-graph`](./bookshelf-graph)    | GraphRAG-focused: `docker-compose.yml` for pgvector, scripted migrations, `DomainRegistry` shipped active, 500-book graph fixture with intentional gaps so every summary strategy reports real signal. |
-| [`bookshelf-remote`](./bookshelf-remote)  | HTTP transport via `HttpServer`. Static-token auth by default (boots without an OAuth provider); README walks the OAuth2-discovery upgrade path with the RFCs called out. |
+| [`bookshelf-remote`](./bookshelf-remote)  | HTTP transport via `HttpServer`. Token mode by default (boots without an OAuth provider, authenticates no client); README walks the OAuth2 upgrade path, backend token included. |
 
 ## Using a template
 
