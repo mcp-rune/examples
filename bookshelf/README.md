@@ -344,7 +344,7 @@ The example uses `createInMemoryDataLayer({ fixtures })` to back every CRUD tool
 To wire to a real API:
 
 1. Remove the `dataLayer` argument from `new ToolRegistry({ ... })` in `config.ts`. The default factory wraps `ModelService` + `ApiClient`.
-2. Replace the stub `createApiClient` with a real one that builds an authenticated HTTP client from the bearer token. See [`docs/guides/api-client-guide.md`](../../docs/guides/api-client-guide.md).
+2. Replace the stub `createApiClient` with a real one that builds an HTTP client from the token it is given: over HTTP in OAuth mode, a token the server obtained for your backend, never the client's own. [`bookshelf-rest`](../bookshelf-rest) runs it end to end. See [`docs/guides/api-client-guide.md`](../../docs/guides/api-client-guide.md).
 3. Make sure your backend serves the model under the configured endpoint (`books`) and matches the convention (JSON:API by default; HAL also supported). See [`docs/guides/api-convention-guide.md`](../../docs/guides/api-convention-guide.md).
 
 For the full adapter-swap pattern (in-memory stub, third-party library wrapper, custom implementation), see [`docs/guides/data-layer-guide.md`](../../docs/guides/data-layer-guide.md) ("Swapping the Adapter").
@@ -406,6 +406,6 @@ See the [Analysis Quickstart](../../docs/guides/analysis-quickstart-guide.md) fo
 
 - Add more models (Author, Category) — same nine tools, polymorphic
 - Enable search (`search_records`, `get_filters_guide`) by registering the `search` ApiExtension — see [`docs/guides/search-adapter-guide.md`](../../docs/guides/search-adapter-guide.md)
-- Add OAuth for remote access (`HttpServer` + `OAuthService`)
+- Add OAuth for remote access (`HttpServer` + `OAuthService` with a `backend`) — see [`bookshelf-remote`](../bookshelf-remote) and [`bookshelf-rest`](../bookshelf-rest)
 - Customize the apps' theming or register custom attribute kinds via `themeOverrides` / `formatters` on `createDefaultAppRegistry`
 - See the [guides](../../docs/guides/) for deep dives on each feature
