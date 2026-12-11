@@ -70,7 +70,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3001/books -H "Authori
 # 401
 ```
 
-Stop everything with `kill %1` (the API) and `docker compose down`.
+Stop the server with Ctrl-C, then `kill %1` (the API) and `docker compose down`.
 
 ## Diff vs `bookshelf` — the adapter swap
 
