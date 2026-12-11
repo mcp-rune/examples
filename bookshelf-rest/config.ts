@@ -1,6 +1,6 @@
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
-import { createServer } from '@mcp-rune/mcp-rune/server'
+import { createServer, type McpServerRequest } from '@mcp-rune/mcp-rune/server'
 import { DATA_TOOL_CLASSES, ToolRegistry } from '@mcp-rune/mcp-rune/tools'
 
 import { FetchApiClient } from './api/fetch-client.js'
@@ -41,24 +41,14 @@ const appRegistry = createDefaultAppRegistry({
 export const mcpConfig = {
   name: 'bookshelf-rest-mcp',
 
-  createServer({
-    sessionId,
-    transport,
-    getAccessToken
-  }: {
-    sessionId: string
-    transport: string
-    getAccessToken: () => Promise<string>
-  }) {
+  createServer(request: McpServerRequest) {
     return createServer({
       name: 'bookshelf-rest-mcp',
       version: '1.0.0',
-      sessionId,
-      transport,
+      ...request,
       toolRegistry,
       promptRegistry,
-      appRegistry,
-      getAccessToken
+      appRegistry
     })
   }
 }

@@ -17,7 +17,7 @@ import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import { DomainRegistry, InMemoryDomainAdapter } from '@mcp-rune/mcp-rune/domain'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
-import { createServer } from '@mcp-rune/mcp-rune/server'
+import { createServer, type McpServerRequest } from '@mcp-rune/mcp-rune/server'
 import {
   DATA_TOOL_CLASSES,
   FORM_STRATEGY_TOOL_CLASSES,
@@ -170,24 +170,14 @@ const appRegistry = buildAppRegistry()
 export const mcpConfig = {
   name: 'bookshelf-advanced-mcp',
 
-  createServer({
-    sessionId,
-    transport,
-    getAccessToken
-  }: {
-    sessionId: string
-    transport: string
-    getAccessToken: () => Promise<string>
-  }) {
+  createServer(request: McpServerRequest) {
     return createServer({
       name: 'bookshelf-advanced-mcp',
       version: '1.0.0',
-      sessionId,
-      transport,
+      ...request,
       toolRegistry,
       promptRegistry,
-      appRegistry,
-      getAccessToken
+      appRegistry
     })
   }
 }
