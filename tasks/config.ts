@@ -1,4 +1,4 @@
-import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/data-layer'
+import { InMemoryDataLayer } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer, type McpServerRequest } from '@mcp-rune/mcp-rune/server'
@@ -33,10 +33,42 @@ const counters: Record<string, number> = {
   task: Object.keys(fixtures.task ?? {}).length,
   tag: Object.keys(fixtures.tag ?? {}).length
 }
-const dataLayer = createInMemoryDataLayer({
+// The pickers send the typed text to the lookup endpoint as the `name`
+// parameter, and the stock in-memory adapter drops every GET parameter but
+// the page; this keeps the records whose name contains the text, as a backend would.
+class TasksDataLayer extends InMemoryDataLayer {
+  override async dispatch(
+    method: string,
+    url: string,
+    payload?: Record<string, unknown>,
+    params?: Record<string, unknown>
+  ): Promise<Record<string, unknown>> {
+    const text = typeof params?.name === 'string' ? params.name.toLowerCase() : ''
+    if (!text) return super.dispatch(method, url, payload, params)
+    const all = await super.dispatch(method, url, payload, { ...params, page: 1, per_page: 10_000 })
+    if (!Array.isArray(all.data)) return all
+    const hits = (all.data as Record<string, unknown>[]).filter((record) =>
+      String(record.name ?? '').toLowerCase().includes(text)
+    )
+    const perPage = Number(params?.per_page ?? 20)
+    return {
+      data: hits.slice(0, perPage),
+      meta: {
+        page: 1,
+        per_page: perPage,
+        total: hits.length,
+        total_pages: Math.max(1, Math.ceil(hits.length / perPage))
+      }
+    }
+  }
+}
+
+const store = new TasksDataLayer({
+  models: MODEL_CLASSES,
   fixtures,
   idGenerator: (model: string) => String(++counters[model]!)
 })
+const dataLayer = () => store
 
 const stubApiClient = new Proxy({} as ApiClient, {
   get() {

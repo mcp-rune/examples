@@ -8,8 +8,7 @@ export class Project extends BaseModel {
 
   static override extensions = {
     search: searchConfig({
-      query: { endpoint: 'projects', method: 'GET', queryParam: 'name' },
-      lookup: { fields: ['name'] }
+      lookup: { endpoint: 'projects', fields: ['name'], queryParam: 'name' }
     })
   }
 
