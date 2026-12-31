@@ -50,12 +50,16 @@ model immediately:
 | `delete_model`       | Delete a record                                              |
 | `bulk_action_models` | Batch create/update/delete                                   |
 
+The apps are listed only to a client that declares the MCP Apps extension (`io.modelcontextprotocol/ui`); a plain stdio client sees the 17 other tools.
+
 Plus seven interactive MCP apps (`find_model_app`, `show_model_app`,
 `new_model_app`, `edit_model_app`, `pick_model_app`, `multi_pick_model_app`,
 `view_selection_app`) wired via `createDefaultAppRegistry`. The
 `pick_model_app` and `multi_pick_model_app` are the stars here — they
 render schema-driven pickers for `project_id` and `tag_ids` inside Claude
 Desktop, no per-model HTML.
+
+A picker is offered only for a model that declares a text lookup, so `Project` and `Tag` each declare a `search` lookup (`models/project.ts`, `models/tag.ts`): the endpoint typed text goes to, the `name` field it matches and the query parameter that carries it. `TasksDataLayer` in `config.ts` answers that request by keeping the records whose `name` contains the text, as a backend would.
 
 ## The data model
 

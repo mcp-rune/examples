@@ -1,9 +1,16 @@
+import { searchConfig } from '@mcp-rune/mcp-rune/api-extensions/search'
 import { BaseModel } from '@mcp-rune/mcp-rune/models'
 import type { AttributeDefinition } from '@mcp-rune/mcp-rune/models'
 
 export class Project extends BaseModel {
   static override description = 'A project that groups related tasks'
   static override api = { endpoint: 'projects' }
+
+  static override extensions = {
+    search: searchConfig({
+      lookup: { endpoint: 'projects', fields: ['name'], queryParam: 'name' }
+    })
+  }
 
   static override attributes: Record<string, AttributeDefinition> = {
     name: {

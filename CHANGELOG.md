@@ -21,7 +21,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `bookshelf-rest` no longer sets `namespace` on its `ToolRegistry`, which prefixed every API path with `/bookshelf`, so every data tool answered `404`.
 - `bookshelf-remote`'s `npm start` reads `.env`, as its Quick Start says.
 - `bookshelf/config.ts` no longer lists `apiUrl`, `createApiClient`, `dataLayer` and `defaultShaper` as app registry options: the apps use the `ToolRegistry`'s data layer.
-- pgvector adapter import path `@mcp-rune/mcp-rune/runtime/vendor/pgvector` → `@mcp-rune/mcp-rune/runtime/integrations/pgvector` in `bookshelf-graph` (`config.ts`, `scripts/ingest.ts`). Framework ADR 0005 renamed `src/runtime/vendor/` → `integrations/`, because the folder holds integration facades and a first-party pgvector adapter, not vendored source.
+- pgvector adapter import path `@mcp-rune/mcp-rune/runtime/vendor/pgvector` → `@mcp-rune/mcp-rune/runtime/integrations/pgvector` in `bookshelf-graph` (`config.ts`, `scripts/ingest.ts`). The framework renamed its `vendor` folder to `integrations`, because the folder holds integration facades and a first-party pgvector adapter, not vendored source.
+
+### Fixed
+
+- `tasks`: `Project` and `Tag` declare a `search` lookup (`endpoint`, `fields`, `queryParam`), so the server lists `pick_model_app` and `multi_pick_model_app`, which its README and `prompts/task-prompt.ts` name. `TasksDataLayer`, a subclass of `InMemoryDataLayer` in `config.ts`, keeps the records whose `name` contains the typed text, since the stock adapter ignores every GET parameter but the page. The `ToolRegistry` adds `FORM_STRATEGY_TOOL_CLASSES`, as `bookshelf` does, so `get_prompt_guide`, `validate_form` and `get_form_summary` are listed. The README says the apps are listed only to a client that declares the MCP Apps extension.
+- Comments in `bookshelf-advanced/kinds/isbn-kind.ts` and `bookshelf/config.ts` name the framework's public exports instead of paths into its source, and this changelog no longer cites one.
 
 ## [0.1.0] - 2026-06-09
 
