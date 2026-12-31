@@ -2,7 +2,7 @@ import { createInMemoryDataLayer } from '@mcp-rune/mcp-rune/data-layer'
 import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
 import { BasePromptRegistry } from '@mcp-rune/mcp-rune/prompts'
 import { createServer, type McpServerRequest } from '@mcp-rune/mcp-rune/server'
-import { DATA_TOOL_CLASSES, ToolRegistry } from '@mcp-rune/mcp-rune/tools'
+import { DATA_TOOL_CLASSES, FORM_STRATEGY_TOOL_CLASSES, ToolRegistry } from '@mcp-rune/mcp-rune/tools'
 import type { ApiClient } from '@mcp-rune/mcp-rune/core'
 
 import { Project } from './models/project.js'
@@ -47,7 +47,7 @@ const stubApiClient = new Proxy({} as ApiClient, {
 // See bookshelf/config.ts for the canonical tutorial-style walkthrough of
 // advanced options, and bookshelf-advanced/ for those options actually wired up.
 const toolRegistry = new ToolRegistry({
-  toolClasses: DATA_TOOL_CLASSES,
+  toolClasses: { ...DATA_TOOL_CLASSES, ...FORM_STRATEGY_TOOL_CLASSES },
   models: MODEL_CLASSES,
   serverContext: { name: 'Tasks' },
   namespace: 'tasks',

@@ -19,9 +19,9 @@ function isValidIsbn(value: unknown): boolean {
  * The descriptor half (`label`, `htmlInputType`, `promptType`, `validate`,
  * `describe`) runs server-side and shapes how `validate_form` and tool
  * payloads handle the field. The optional `render` block compiles into a
- * CSP-safe DOM renderer inside the iframe (see
- * `kind-renderers.runtime.js`); here we badge the value with a small ISBN
- * pill in list/show views.
+ * CSP-safe DOM renderer inside the iframe, built with the
+ * `@mcp-rune/mcp-rune/apps/kind-renderers` export; here we badge the value
+ * with a small ISBN pill in list/show views.
  */
 export const isbnKind: KindExtension = {
   label: 'ISBN',

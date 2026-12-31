@@ -116,7 +116,7 @@ function buildToolRegistry(deps: {
   })
 }
 
-// Advanced ToolRegistry options (see src/mcp/tools/tool-registry.ts):
+// Advanced ToolRegistry options (the `ToolRegistry` options of `@mcp-rune/mcp-rune/tools`):
 //   summaryRenderer:    FormSummaryRenderer — swap `get_form_summary` output
 //                       (Markdown / JSON / i18n …) without subclassing a
 //                       strategy. See `bookshelf-advanced/renderers/`.
@@ -146,7 +146,7 @@ function buildAppRegistry() {
   })
 }
 
-// Advanced DefaultAppRegistryOptions (see src/mcp/apps/lib/create-default-registry.ts):
+// Advanced DefaultAppRegistryOptions (the `createDefaultAppRegistry` options of `@mcp-rune/mcp-rune/apps`):
 //   formClasses:    Record<string, AppFormClass> — explicit per-model
 //                   `AppFormClass`. When a model is missing, the registry
 //                   synthesizes a default from `ModelClass.attributes`

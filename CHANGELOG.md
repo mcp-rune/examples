@@ -16,12 +16,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `bookshelf-rest`'s API introspects every bearer token with its own client and answers `401` unless the token is active and its `aud` names the API; it checked no token before. The MCP server runs over HTTP in OAuth mode with `oauth.backend` naming the API, so tools reach it with a token exchanged for the API's audience, never the client's own; `FetchApiClient` sends that token as `Authorization: Bearer`. `docker-compose.yml` starts Keycloak with the realm import in `keycloak/`, and `demo.env` holds its local-only demo settings. The stdio entry point and `npm run dev` are gone: start the API with `npm run api` and the server with `npm start`.
 - `bookshelf-remote`'s README called token mode static-token auth; token mode authenticates no client, and the README says so. Its "Upgrading to OAuth2" section builds `OAuthService` with `authServerUrl` and a `backend`, which `HttpServer` in OAuth mode requires, and points at `bookshelf-rest`.
 
+### Fixed
+
+- `tasks`: `Project` and `Tag` declare a `search` extension with a lookup, so the server lists `pick_model_app` and `multi_pick_model_app`, which its README and `prompts/task-prompt.ts` name. The README also names `get_prompt_guide`, `validate_form` and `get_form_summary`, so the `ToolRegistry` adds `FORM_STRATEGY_TOOL_CLASSES`, as `bookshelf` does.
+- Comments in `bookshelf-advanced/kinds/isbn-kind.ts` and `bookshelf/config.ts` name the framework's public exports instead of paths into its source, and the changelog no longer cites one.
+
 ### Changed
 
 - `bookshelf-rest` no longer sets `namespace` on its `ToolRegistry`, which prefixed every API path with `/bookshelf`, so every data tool answered `404`.
 - `bookshelf-remote`'s `npm start` reads `.env`, as its Quick Start says.
 - `bookshelf/config.ts` no longer lists `apiUrl`, `createApiClient`, `dataLayer` and `defaultShaper` as app registry options: the apps use the `ToolRegistry`'s data layer.
-- pgvector adapter import path `@mcp-rune/mcp-rune/runtime/vendor/pgvector` → `@mcp-rune/mcp-rune/runtime/integrations/pgvector` in `bookshelf-graph` (`config.ts`, `scripts/ingest.ts`). Framework ADR 0005 renamed `src/runtime/vendor/` → `integrations/`, because the folder holds integration facades and a first-party pgvector adapter, not vendored source.
+- pgvector adapter import path `@mcp-rune/mcp-rune/runtime/vendor/pgvector` → `@mcp-rune/mcp-rune/runtime/integrations/pgvector` in `bookshelf-graph` (`config.ts`, `scripts/ingest.ts`). The framework renamed its `vendor` folder to `integrations`, because the folder holds integration facades and a first-party pgvector adapter, not vendored source.
 
 ## [0.1.0] - 2026-06-09
 
